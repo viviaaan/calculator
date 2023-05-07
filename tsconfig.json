@@ -1,0 +1,13 @@
+{
+    "compilerOptions": {
+        "outDir": "./src/",
+        "allowJs": true,
+        "target": "es2021",
+        "module": "es2020",
+        "lib": "es2021"
+    },
+    "include": [
+        "./src/*"
+    ],
+    "exclude": []
+}
