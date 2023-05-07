@@ -1,28 +1,64 @@
-import { evaluate } from './expressionParser.js'
+const answerbox = document.getElementById('answerbox')
+const calcPrompt = document.getElementById('prompt') as HTMLInputElement
+
+function evalPrompt(): number | Error {
+    let expression = calcPrompt.value
+    expression = expression.replaceAll('x', '*')
+    expression = expression.replaceAll('÷', '/')
+    expression = expression.replaceAll('^', '**')
+
+    try {
+        return eval(expression) || ''
+    } catch (error) {
+        return error
+    }
+}
+
+function showResult(result: number | Error) {
+    if (result instanceof Error) {
+        answerbox.classList.add('error')
+    } else {
+        answerbox.classList.remove('error')
+    }
+
+    answerbox.textContent = result.toString()
+}
 
 function createButton(buttonText: string): HTMLButtonElement {
     let button = document.createElement('button')
     button.textContent = buttonText
     button.classList.add('calcButton')
 
+    if (buttonText == '=') {
+        button.addEventListener('click', () => {
+            const result = evalPrompt()
+            showResult(result)
+            calcPrompt.focus()
+        })
+        return button
+    }
+
     button.addEventListener('click', (event: MouseEvent) => {
         const buttonText = (event.target as HTMLElement).textContent
-        let calcPrompt = document.getElementById('prompt') as HTMLInputElement
         calcPrompt.value += buttonText
+        const result = evalPrompt()
+        if (!(result instanceof Error)) {
+            showResult(result)
+        }
+
         calcPrompt.focus()
     })
 
     return button
 }
 
+let buttons = document.getElementById('buttons')
 const calculatorLayout = [
     ['7', '8', '9', '÷'],
     ['4', '5', '6', 'x'],
     ['1', '2', '3', '-'],
     ['0', '.', '=', '+']
 ]
-
-let buttons = document.getElementById('buttons')
 
 for (let row = 0; row < calculatorLayout.length; row++) {
     for (let col = 0; col < calculatorLayout.length; col++) {
@@ -33,13 +69,25 @@ for (let row = 0; row < calculatorLayout.length; row++) {
     }
 }
 
-let calcPrompt = document.getElementById('prompt') as HTMLInputElement
-
 calcPrompt.addEventListener('keydown', (event: KeyboardEvent) => {
     const key = event.key
+
+    if (key === 'Backspace') {
+        return
+    }
+
+    if (!'1234567890/*!<>=^()%+-'.includes(key)) {
+        event.preventDefault()
+    }
+})
+
+calcPrompt.addEventListener('keyup', (event: KeyboardEvent) => {
+    const key = event.key
+    const result = evalPrompt()
+
     if (key === 'Enter') {
-        const result = evaluate((event.target as HTMLInputElement).value)
-        let answerbox = document.getElementById('answerbox')
-        answerbox.textContent = result.toString()
+        showResult(result)
+    } else if (!(result instanceof Error)) {
+        showResult(result)
     }
 })
