@@ -1,6 +1,6 @@
 const answerbox = document.getElementById('answerbox');
 const calcPrompt = document.getElementById('prompt');
-function evalPrompt() {
+async function evalPrompt() {
     let expression = calcPrompt.value;
     expression = expression.replaceAll('x', '*');
     expression = expression.replaceAll('÷', '/');
@@ -27,8 +27,7 @@ function createButton(buttonText) {
     button.classList.add('calcButton');
     if (buttonText == '=') {
         button.addEventListener('click', () => {
-            const result = evalPrompt();
-            showResult(result);
+            evalPrompt().then((result) => showResult(result));
             calcPrompt.focus();
         });
         return button;
@@ -36,10 +35,11 @@ function createButton(buttonText) {
     button.addEventListener('click', (event) => {
         const buttonText = event.target.textContent;
         calcPrompt.value += buttonText;
-        const result = evalPrompt();
-        if (!(result instanceof Error)) {
-            showResult(result);
-        }
+        evalPrompt().then((result) => {
+            if (!(result instanceof Error)) {
+                showResult(result);
+            }
+        });
         calcPrompt.focus();
     });
     return button;
@@ -49,7 +49,7 @@ const calculatorLayout = [
     ['7', '8', '9', '÷'],
     ['4', '5', '6', 'x'],
     ['1', '2', '3', '-'],
-    ['0', '.', '=', '+']
+    ['0', '.', '=', '+'],
 ];
 for (let row = 0; row < calculatorLayout.length; row++) {
     for (let col = 0; col < calculatorLayout.length; col++) {
@@ -70,11 +70,12 @@ calcPrompt.addEventListener('keydown', (event) => {
 });
 calcPrompt.addEventListener('keyup', (event) => {
     const key = event.key;
-    const result = evalPrompt();
-    if (key === 'Enter') {
-        showResult(result);
-    }
-    else if (!(result instanceof Error)) {
-        showResult(result);
-    }
+    evalPrompt().then((result) => {
+        if (key === 'Enter') {
+            showResult(result);
+        }
+        else if (!(result instanceof Error)) {
+            showResult(result);
+        }
+    });
 });

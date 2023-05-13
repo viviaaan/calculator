@@ -11,7 +11,7 @@ html {
     max-width: 100%;
     height: 700px;
     max-height: 95vh;
-    /* background-color: gray; */
+    /* background-color: */
     margin: auto;
 }
 
@@ -36,15 +36,23 @@ html {
 
 #answerbox {
     display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    background-color: rgba(255,255,255,0.3);
+    flex-direction: column;
+    flex-wrap: wrap;
+    overflow: auto;
+    justify-content: center;
+    align-items: flex-end;
+    background-color: rgba(255, 255, 255, 0.3);
     border-radius: 10px;
     height: 40%;
     max-height: 40%;
     font-size: 3rem;
     padding: 0 0;
     padding-right: 1%;
+    white-space: nowrap;
+}
+
+#answerbox::-webkit-scrollbar {
+    display: none;
 }
 
 #answerbox.error {
@@ -70,9 +78,9 @@ html {
 }
 
 .calcButton:hover {
-    background-color: rgba(255,255,255,0.1);
+    background-color: rgba(255, 255, 255, 0.1);
 }
 
 .calcButton:active {
-    background-color: rgba(255,255,255,0.15);
+    background-color: rgba(255, 255, 255, 0.15);
 }
